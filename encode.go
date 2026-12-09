@@ -87,7 +87,9 @@ func EncodeReader(w io.Writer, r io.Reader, h *Header, opts *EncodeOptions) erro
 		total += total / step
 	}
 
-	fmt.Fprintf(bw, "<<< %s %d byte (%s) [%d lines] goish >>>%s", name, size, mi.name, total, eol)
+	if _, err := fmt.Fprintf(bw, "<<< %s %d byte (%s) [%d lines] goish >>>%s", name, size, mi.name, total, eol); err != nil {
+		return err
+	}
 
 	lw := &lineWriter{w: bw, eol: eol, name: name, total: total, step: step, line: 1, next: step - 1}
 

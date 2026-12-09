@@ -74,6 +74,14 @@ func main() {
 	}
 }
 
+// closeOutput closes an output file opened by createFile.
+func closeOutput(f *os.File) error {
+	if f == nil || f == os.Stdout {
+		return nil
+	}
+	return f.Close()
+}
+
 func createFile(name string, force bool) (*os.File, error) {
 	if name == "-" {
 		return os.Stdout, nil
@@ -112,7 +120,6 @@ func encodeFiles(o *options, args []string) error {
 		if err != nil {
 			return err
 		}
-		defer f.Close()
 		shared = f
 	}
 
@@ -122,6 +129,7 @@ func encodeFiles(o *options, args []string) error {
 			errs = append(errs, fmt.Errorf("%s: %w", path, err))
 		}
 	}
+	errs = append(errs, closeOutput(shared))
 	return errors.Join(errs...)
 }
 
@@ -148,7 +156,7 @@ func encodeFile(o *options, opts *goish.EncodeOptions, path string, out *os.File
 		if err != nil {
 			return err
 		}
-		defer f.Close()
+		defer func() { _ = f.Close() }()
 		fi, err := f.Stat()
 		if err != nil {
 			return err
@@ -170,7 +178,7 @@ func encodeFile(o *options, opts *goish.EncodeOptions, path string, out *os.File
 			return err
 		}
 		if err := goish.EncodeReader(f, in, &hdr, opts); err != nil {
-			f.Close()
+			_ = f.Close()
 			return err
 		}
 		fmt.Fprintf(os.Stderr, "%s: %s (%d bytes, %s)\n", path, outPath, hdr.Size, opts.Mode)
@@ -190,7 +198,6 @@ func decodeFiles(o *options, args []string) error {
 		if err != nil {
 			return err
 		}
-		defer f.Close()
 		shared = f
 	}
 
@@ -200,6 +207,7 @@ func decodeFiles(o *options, args []string) error {
 			errs = append(errs, err)
 		}
 	}
+	errs = append(errs, closeOutput(shared))
 	return errors.Join(errs...)
 }
 
@@ -210,7 +218,7 @@ func decodeFile(o *options, path string, out *os.File) error {
 		if err != nil {
 			return err
 		}
-		defer f.Close()
+		defer func() { _ = f.Close() }()
 		in = f
 	}
 
@@ -277,7 +285,7 @@ func writeFile(o *options, f *goish.File, out *os.File) error {
 		return err
 	}
 	if _, err := w.Write(f.Data); err != nil {
-		w.Close()
+		_ = w.Close()
 		return err
 	}
 	if err := w.Close(); err != nil {
