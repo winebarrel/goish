@@ -1,7 +1,7 @@
 # goish
 
 [![CI](https://github.com/winebarrel/goish/actions/workflows/ci.yml/badge.svg)](https://github.com/winebarrel/goish/actions/workflows/ci.yml)
-[![codecov](https://codecov.io/gh/winebarrel/goish/graph/badge.svg)](https://codecov.io/gh/winebarrel/goish)
+<!-- [![codecov](https://codecov.io/gh/winebarrel/goish/graph/badge.svg)](https://codecov.io/gh/winebarrel/goish) -->
 
 An implementation of [ish](https://ja.wikipedia.org/wiki/Ish), the binary-to-text encoding used on Japanese BBSes and NetNews, in Go.
 It can be used as a command and as a library.
